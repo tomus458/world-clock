@@ -79,7 +79,7 @@ def home():
             continue
         remove_url = make_remove_url(selected_zones, zone_name)
         cards_html += f"""
-        <div class="clock-card">
+        <div class="clock-card" data-timezone="{escape(clock["region"], quote=True)}">
             <div class="clock-top">
                 <span class="region">{escape(clock["region"])}</span>
                 <a class="remove" href="{escape(remove_url)}" title="ลบเมือง">×</a>
@@ -94,7 +94,7 @@ def home():
     hidden_zones = "".join(
         f'<input type="hidden" name="zones" value="{escape(z, quote=True)}">'
         for z in selected_zones
-          )
+                )
 
     page = """
 <!DOCTYPE html>
@@ -102,7 +102,6 @@ def home():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="1">
     <title>World Clock - Global Time</title>
     <style>
         * { box-sizing: border-box; }
@@ -178,7 +177,7 @@ def home():
                 TIMEZONE_OPTIONS
             </select>
             <button type="submit">เพิ่มนาฬิกา</button>
-        </form>
+              </form>
     </div>
     <h2 class="section-title">เวลาทั่วโลก</h2>
     <div class="count">
@@ -190,6 +189,30 @@ def home():
     WORLD CLOCK | POWERED by Python & Flask<br><br>
     เวลาอ้างอิงจากมาตรฐานข้อมูลเขตเวลา IANA
 </footer>
+<script>
+function updateClocks() {
+    document.querySelectorAll('.clock-card[data-timezone]').forEach(card => {
+        const tz = card.dataset.timezone;
+        const now = new Date();
+        const timeEl = card.querySelector('.time');
+        const dateEl = card.querySelector('.date');
+        if (timeEl) {
+            timeEl.textContent = new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false, timeZone: tz
+            }).format(now);
+        }
+        if (dateEl) {
+            dateEl.textContent = new Intl.DateTimeFormat('en-GB', {
+                weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
+                timeZone: tz
+            }).format(now);
+        }
+    });
+}
+updateClocks();
+setInterval(updateClocks, 1000);
+</script>
 </body>
 </html>
 """
